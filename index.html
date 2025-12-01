@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Экологические и ресурсосберегающие принципы в ИИ</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f9f5, #e6f4f1);
+            color: #2c3e50;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(120deg, #16a085, #27ae60);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        h1 { font-size: 1.65rem; margin-bottom: 6px; font-weight: 600; }
+        .subtitle { font-weight: 300; opacity: 0.95; font-size: 1.05rem; }
+        .test-area { padding: 30px; }
+        .question-container { margin-bottom: 30px; }
+        .question-number { font-weight: bold; color: #16a085; font-size: 1.2rem; margin-bottom: 10px; }
+        .question-text { font-size: 1.25rem; margin-bottom: 20px; line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option {
+            display: flex; align-items: center; padding: 14px 20px;
+            background: #f8fdfc;
+            border: 2px solid #d1eae3;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .option:hover { background: #ecf7f4; border-color: #a8d5c4; }
+        .option.selected { background: #d9f0e9; border-color: #16a085; }
+        .option input { margin-right: 12px; transform: scale(1.2); }
+        .controls { display: flex; justify-content: space-between; margin-top: 30px; }
+        button {
+            padding: 12px 28px; font-size: 1rem; font-weight: 600; border: none;
+            border-radius: 8px; cursor: pointer; transition: background 0.3s, transform 0.1s;
+        }
+        button:active { transform: scale(0.98); }
+        #prev-btn { background: #95a5a6; color: white; }
+        #prev-btn:hover { background: #7f8c8d; }
+        #next-btn, #submit-btn { background: #16a085; color: white; }
+        #next-btn:hover, #submit-btn:hover { background: #117864; }
+        #submit-btn { display: none; }
+        .result { text-align: center; padding: 40px 30px; display: none; }
+        .result h2 { font-size: 2rem; margin-bottom: 20px; color: #0b5345; }
+        .score { font-size: 1.5rem; font-weight: bold; margin: 20px 0; color: #2c3e50; }
+        .feedback {
+            font-size: 1.1rem; margin-top: 25px; padding: 18px;
+            background: #e8f5f2; border-radius: 8px; color: #0b5345;
+            border-left: 4px solid #2ecc71; display: none;
+        }
+        .feedback.show { display: block; }
+
+        @media (max-width: 600px) {
+            .controls { flex-direction: column; gap: 10px; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Экологические принципы в ИИ</h1>
+            <p class="subtitle">Ресурсосбережение и устойчивое развитие</p>
+        </header>
+
+        <div class="test-area" id="test-area">
+            <div class="question-container" id="question-container"></div>
+            <div class="controls">
+                <button id="prev-btn" disabled>← Назад</button>
+                <button id="next-btn">Далее →</button>
+                <button id="submit-btn">Завершить тест</button>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h2>Тест завершён!</h2>
+            <div class="score">Ваш результат: <span id="score-value">0</span> из 10</div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+    </div>
+
+    <script>
+        // Fisher-Yates shuffle
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        const questions = [
+            {
+                text: "Что является целью применения технологий ИИ в экологических задачах?",
+                options: [
+                    "Повышение стоимости оборудования",
+                    "Мониторинг, анализ и снижение воздействия на окружающую среду",
+                    "Развлечение пользователей",
+                    "Упрощение офисных процессов"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что относится к принципам ресурсосбережения?",
+                options: [
+                    "Избыточное расходование материалов",
+                    "Сокращение отходов, оптимизация использования ресурсов",
+                    "Увеличение потребления энергии",
+                    "Использование только ручного труда"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой пример отражает применение ИИ для защиты окружающей среды?",
+                options: [
+                    "Создание мобильных игр",
+                    "Система предсказания выбросов вредных веществ",
+                    "Установка рекламы",
+                    "Повышение скорости интернета"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой из факторов необходимо учитывать при разработке ИИ-решения для экологии?",
+                options: [
+                    "Только экономическую выгоду",
+                    "Экологические риски и влияние на природу",
+                    "Сложность интерфейса",
+                    "Популярность сервиса"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что является примером бережливого производства?",
+                options: [
+                    "Минимизация потерь и повышение эффективности использования ресурсов",
+                    "Увеличение числа сотрудников",
+                    "Сокращение времени отдыха",
+                    "Увеличение объема потребления сырья"
+                ],
+                correct: 0
+            },
+            {
+                text: "Как ИИ может помочь в борьбе с изменением климата?",
+                options: [
+                    "Увеличить выбросы парниковых газов",
+                    "Анализировать климатические данные и прогнозировать риски",
+                    "Увеличить затраты на производство",
+                    "Повысить стоимость электроэнергии"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что относится к действиям в чрезвычайных экологических ситуациях?",
+                options: [
+                    "Игнорирование угрозы",
+                    "Разработка плана реагирования и профилактических мер",
+                    "Увеличение нагрузки на окружающую среду",
+                    "Отсутствие координации действий"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какое решение помогает снизить экологический ущерб?",
+                options: [
+                    "Использование старого оборудования",
+                    "Оптимизация потребления энергии и материалов",
+                    "Неучёт экологических требований",
+                    "Увеличение выбросов при производстве"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что необходимо учитывать при оценке экологического эффекта от ИИ?",
+                options: [
+                    "Рекламные возможности проекта",
+                    "Снижение воздействия на окружающую среду и ресурсы",
+                    "Только финансовую выгоду",
+                    "Только мнение пользователей"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой вывод соответствует экологической ответственности?",
+                options: [
+                    "Главная цель — максимизация прибыли",
+                    "Решение задачи должно учитывать природу, общество и устойчивое развитие",
+                    "Технология важнее экологии",
+                    "Ответственность несёт только государство"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const testArea = document.getElementById('test-area');
+        const resultDiv = document.getElementById('result');
+        const scoreValue = document.getElementById('score-value');
+        const feedbackDiv = document.getElementById('feedback');
+
+        // Перемешиваем один раз при загрузке
+        const shuffledQuestions = questions.map(q => {
+            const indices = [...Array(q.options.length).keys()];
+            const shuffledIndices = shuffleArray(indices);
+            const shuffledOptions = shuffledIndices.map(i => q.options[i]);
+            const newCorrectIndex = shuffledIndices.indexOf(q.correct);
+            return {
+                text: q.text,
+                options: shuffledOptions,
+                correctIndex: newCorrectIndex,
+                correctText: q.options[q.correct]
+            };
+        });
+
+        function renderQuestion(index) {
+            const q = shuffledQuestions[index];
+            let optionsHTML = q.options.map((opt, i) => `
+                <label class="option ${userAnswers[index] === opt ? 'selected' : ''}">
+                    <input type="radio" name="answer" value="${opt}" 
+                        ${userAnswers[index] === opt ? 'checked' : ''}>
+                    ${String.fromCharCode(65 + i)}. ${opt}
+                </label>
+            `).join('');
+
+            questionContainer.innerHTML = `
+                <div class="question-number">Вопрос ${index + 1} из ${shuffledQuestions.length}</div>
+                <div class="question-text">${q.text}</div>
+                <div class="options">${optionsHTML}</div>
+            `;
+
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                const input = opt.querySelector('input');
+                if (input) {
+                    opt.addEventListener('click', () => {
+                        userAnswers[index] = q.options[i];
+                        document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                        opt.classList.add('selected');
+                        input.checked = true;
+                    });
+                }
+            });
+
+            prevBtn.disabled = index === 0;
+            if (index === shuffledQuestions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function showResult() {
+            let score = 0;
+            for (let i = 0; i < shuffledQuestions.length; i++) {
+                if (userAnswers[i] === shuffledQuestions[i].correctText) score++;
+            }
+
+            testArea.style.display = 'none';
+            resultDiv.style.display = 'block';
+            scoreValue.textContent = score;
+
+            let feedback = '';
+            if (score === 10) {
+                feedback = "Идеально! Вы глубоко понимаете концепцию Green AI и устойчивого развития. Знание того, как ИИ может снижать углеродный след (например, через оптимизацию логистики, энергосетей, precision agriculture), — ключ к ответственному будущему технологий.";
+            } else if (score >= 8) {
+                feedback = "Отлично! Вы уверенно разбираетесь в экологических аспектах ИИ. Обратите внимание на такие направления, как «энергоэффективные архитектуры нейросетей», «углеродный след обучения LLM» и стандарты ISO 14001 в digital-проектах.";
+            } else if (score >= 6) {
+                feedback = "Хорошо. Вы понимаете базовые принципы, но рекомендуем углубиться в тему: изучите, как ИИ применяется в мониторинге лесных пожаров (например, проект «Синоптик Леса»), прогнозировании наводнений или оптимизации возобновляемой энергетики.";
+            } else if (score >= 4) {
+                feedback = "Удовлетворительно. Вспомните: обучение одной большой языковой модели может выбросить CO₂ как 5 автомобилей за весь срок службы. Осознанный выбор — не только «что сделать», но и «как сделать с минимальным следом».";
+            } else {
+                feedback = "Результат требует доработки. Экологическая ответственность — не «зелёный PR», а профессиональная обязанность. Начните с вопроса: «Как моя модель/сервис влияет на ресурсы?» — и используйте инструменты вроде CodeCarbon или ML CO₂ Impact Calculator.";
+            }
+            feedbackDiv.textContent = feedback;
+            feedbackDiv.classList.add('show');
+        }
+
+        // Инициализация
+        renderQuestion(currentQuestion);
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < shuffledQuestions.length - 1) {
+                currentQuestion++;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        submitBtn.addEventListener('click', () => {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                const proceed = confirm(`Осталось ${unanswered} вопросов без ответа. Завершить тест?`);
+                if (!proceed) return;
+            }
+            showResult();
+        });
+    </script>
+</body>
+</html>
